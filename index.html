@@ -1,0 +1,401 @@
+// ...existing code...
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Sistema de Teste de Hábitos</title>
+  <script src="/_sdk/data_sdk.js" defer></script>
+  <script src="/_sdk/element_sdk.js" defer></script>
+  <script src="https://cdn.tailwindcss.com" defer></script>
+  <style>
+    body{ -webkit-text-size-adjust:100%; box-sizing:border-box; }
+  </style>
+</head>
+<body class="min-h-full bg-gradient-to-br from-slate-50 via-purple-50 to-rose-50 font-sans">
+  <div class="min-h-full">
+    <header class="bg-gradient-to-r from-slate-900 via-purple-900 to-slate-900 shadow-xl border-b border-purple-800/30 sticky top-0 z-40">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between py-4 sm:py-6">
+          <div class="flex items-center gap-4 w-full">
+            <h1 id="titulo-sistema" class="text-2xl sm:text-3xl font-bold text-white truncate">Sistema de Teste de Hábitos</h1>
+
+            <button id="btn-menu" class="ml-auto sm:hidden inline-flex items-center justify-center p-2 rounded-md text-white hover:bg-white/10 focus:outline-none" aria-label="Abrir menu">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+            </button>
+
+            <nav id="main-nav" class="hidden sm:flex flex-wrap gap-2" role="tablist" aria-label="Navegação principal">
+              <button id="tab-cadastro" class="py-1 px-3 sm:py-2 sm:px-4 border-b-2 border-white font-medium text-sm text-white transition-all duration-300">Cadastro de Pacientes</button>
+              <button id="tab-resultados" class="py-1 px-3 sm:py-2 sm:px-4 border-b-2 border-transparent font-medium text-sm text-white hover:text-gray-200 hover:border-white/50 transition-all duration-300">Resultados</button>
+              <button id="tab-diagnosticos" class="py-1 px-3 sm:py-2 sm:px-4 border-b-2 border-transparent font-medium text-sm text-white hover:text-gray-200 hover:border-white/50 transition-all duration-300">Diagnósticos</button>
+            </nav>
+          </div>
+        </div>
+      </div>
+
+      <div id="mobile-menu" class="sm:hidden hidden bg-slate-900/95 border-t border-slate-800/60">
+        <div class="px-4 py-3 space-y-2">
+          <button id="tab-cadastro-mobile" class="w-full text-left py-2 px-3 text-white rounded-md">Cadastro de Pacientes</button>
+          <button id="tab-resultados-mobile" class="w-full text-left py-2 px-3 text-white rounded-md">Resultados</button>
+          <button id="tab-diagnosticos-mobile" class="w-full text-left py-2 px-3 text-white rounded-md">Diagnósticos</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
+      <!-- Cadastro -->
+      <section id="content-cadastro" class="px-4 py-6 sm:px-0">
+        <div class="bg-white/80 backdrop-blur-sm overflow-hidden shadow-2xl rounded-2xl border border-purple-100/50 p-6">
+          <h2 class="text-2xl font-bold mb-4">Cadastro de Paciente</h2>
+          <form id="form-paciente" class="space-y-4" novalidate>
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <label for="nome" class="block text-sm font-semibold text-slate-700">Nome</label>
+                <input id="nome" name="nome" type="text" required aria-required="true" class="mt-1 block w-full rounded-xl px-4 py-3 border" />
+              </div>
+              <div>
+                <label for="idade" class="block text-sm font-semibold text-slate-700">Idade</label>
+                <input id="idade" name="idade" type="number" min="1" max="120" required aria-required="true" class="mt-1 block w-full rounded-xl px-4 py-3 border" />
+              </div>
+            </div>
+            <div>
+              <label for="sexo" class="block text-sm font-semibold text-slate-700">Sexo</label>
+              <select id="sexo" name="sexo" required aria-required="true" class="mt-1 block w-full rounded-xl px-4 py-3 border">
+                <option value="">Selecione...</option>
+                <option>Masculino</option>
+                <option>Feminino</option>
+                <option>Outro</option>
+                <option>Prefiro não informar</option>
+              </select>
+            </div>
+
+            <div class="flex gap-2">
+              <button id="btn-cadastrar" type="submit" class="flex-1 py-3 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 text-white font-semibold">Cadastrar</button>
+              <button id="btn-limpar" type="button" class="py-3 px-4 rounded-xl border bg-white">Limpar</button>
+            </div>
+
+            <div id="cadastro-mensagem" aria-live="polite" class="text-sm mt-1"></div>
+
+            <div id="teste-habitos" class="hidden mt-6">
+              <h3 class="text-xl font-bold mb-2">Teste de Hábitos</h3>
+              <p id="instrucoes-teste" class="text-sm text-slate-600 mb-4">Responda as perguntas sobre seus hábitos diários.</p>
+              <form id="form-teste" class="space-y-4" novalidate>
+                <div id="questoes-container" class="space-y-4" aria-live="polite"></div>
+                <div class="flex gap-2">
+                  <button id="btn-finalizar-teste" type="submit" class="flex-1 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-semibold" disabled>Finalizar Teste</button>
+                  <button id="btn-cancelar-teste" type="button" class="py-3 px-4 rounded-xl border bg-white">Cancelar</button>
+                </div>
+                <div id="teste-mensagem" aria-live="polite" class="text-sm mt-1"></div>
+              </form>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- Resultados -->
+      <section id="content-resultados" class="hidden px-4 py-6 sm:px-0">
+        <div class="bg-white/80 p-6 rounded-2xl shadow">
+          <h2 class="text-2xl font-bold mb-4">Resultados dos Testes</h2>
+          <div class="mb-4">
+            <label for="select-paciente" class="block text-sm font-semibold">Escolha o Paciente</label>
+            <select id="select-paciente" class="mt-1 w-full rounded-xl px-4 py-3 border">
+              <option value="">Selecione um paciente...</option>
+            </select>
+          </div>
+          <div id="resultado-paciente" class="hidden bg-white/70 p-6 rounded-xl border">
+            <h3 class="font-bold mb-3">Informações</h3>
+            <p><strong>Nome:</strong> <span id="resultado-nome"></span></p>
+            <p><strong>Idade:</strong> <span id="resultado-idade"></span></p>
+            <p><strong>Sexo:</strong> <span id="resultado-sexo"></span></p>
+            <div class="mt-4">
+              <p><strong>Pontuação:</strong> <span id="resultado-pontuacao"></span></p>
+              <div class="w-full bg-slate-200 rounded-full h-3 mt-2 overflow-hidden">
+                <div id="barra-progresso" class="bg-gradient-to-r from-purple-500 to-pink-500 h-3 rounded-full" style="width:0%"></div>
+              </div>
+              <p id="resultado-classificacao" class="mt-2"></p>
+              <p class="text-xs text-slate-500 mt-2">Data do teste: <span id="resultado-data"></span></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Diagnósticos -->
+      <section id="content-diagnosticos" class="hidden px-4 py-6 sm:px-0">
+        <div class="bg-white/80 p-6 rounded-2xl shadow">
+          <h2 class="text-2xl font-bold mb-4">Diagnósticos e Recomendações</h2>
+          <div class="mb-4">
+            <label for="select-paciente-diagnostico" class="block text-sm font-semibold">Escolha o Paciente</label>
+            <select id="select-paciente-diagnostico" class="mt-1 w-full rounded-xl px-4 py-3 border">
+              <option value="">Selecione um paciente...</option>
+            </select>
+          </div>
+
+          <div id="diagnostico-paciente" class="hidden space-y-4">
+            <div>
+              <h3 id="diagnostico-nome" class="font-bold text-lg"></h3>
+              <p id="diagnostico-status" class="mt-1 font-semibold"></p>
+              <p id="diagnostico-pontuacao" class="mt-1 text-sm"></p>
+            </div>
+
+            <div id="interpretacao-cientifica" class="p-4 bg-white/60 rounded-xl border"></div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <div>
+                <h4 class="font-semibold mb-2">Pontos Fortes</h4>
+                <div id="pontos-fortes" class="space-y-2"></div>
+              </div>
+              <div>
+                <h4 class="font-semibold mb-2">Áreas de Melhoria</h4>
+                <div id="areas-melhoria" class="space-y-2"></div>
+              </div>
+            </div>
+
+            <div>
+              <h4 class="font-semibold mt-4 mb-2">Recomendações</h4>
+              <div id="recomendacoes" class="space-y-3"></div>
+            </div>
+
+            <div>
+              <h4 class="font-semibold mt-4 mb-2">Plano de Ação</h4>
+              <div id="plano-acao" class="space-y-3"></div>
+            </div>
+
+            <div>
+              <h4 class="font-semibold mt-4 mb-2">Fatores de Risco</h4>
+              <div id="fatores-risco" class="space-y-2 text-red-700"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    const STORAGE_KEY = 'habitos_pacientes_v1';
+    const MAX_RECORDS = 999;
+    const questoes = [
+      { pergunta: "Com que frequência você pratica exercícios físicos?", opcoes: [{l:"A",t:"Diariamente",p:5},{l:"B",t:"3-4 vezes por semana",p:4},{l:"C",t:"1-2 vezes por semana",p:3},{l:"D",t:"Raramente ou nunca",p:1}] },
+      { pergunta: "Quantas horas de sono você tem por noite?", opcoes: [{l:"A",t:"7-9 horas",p:5},{l:"B",t:"6-7 horas",p:4},{l:"C",t:"5-6 horas",p:3},{l:"D",t:"Menos de 5 horas",p:1}] },
+      { pergunta: "Com que frequência você consome frutas e vegetais?", opcoes:[{l:"A",t:"Em todas as refeições",p:5},{l:"B",t:"2 vezes ao dia",p:4},{l:"C",t:"1 vez ao dia",p:3},{l:"D",t:"Raramente",p:1}] },
+      { pergunta: "Você bebe água suficiente durante o dia?", opcoes:[{l:"A",t:"Mais de 2 litros",p:5},{l:"B",t:"1,5-2 litros",p:4},{l:"C",t:"1-1,5 litros",p:3},{l:"D",t:"Menos de 1 litro",p:1}] },
+      { pergunta: "Com que frequência você se sente estressado?", opcoes:[{l:"A",t:"Nunca",p:5},{l:"B",t:"Raramente",p:4},{l:"C",t:"Às vezes",p:3},{l:"D",t:"Frequentemente ou sempre",p:1}] },
+      { pergunta: "Você tem tempo para hobbies e lazer?", opcoes:[{l:"A",t:"Diariamente",p:5},{l:"B",t:"Algumas vezes na semana",p:4},{l:"C",t:"Nos fins de semana",p:3},{l:"D",t:"Raramente ou nunca",p:1}] },
+      { pergunta: "Com que frequência você usa dispositivos eletrônicos antes de dormir?", opcoes:[{l:"A",t:"Nunca",p:5},{l:"B",t:"Raramente",p:4},{l:"C",t:"Às vezes",p:3},{l:"D",t:"Frequentemente ou sempre",p:1}] },
+      { pergunta: "Você mantém uma rotina regular de horários?", opcoes:[{l:"A",t:"Sempre",p:5},{l:"B",t:"Na maioria das vezes",p:4},{l:"C",t:"Às vezes",p:3},{l:"D",t:"Raramente ou nunca",p:1}] },
+      { pergunta: "Com que frequência você socializa com amigos e família?", opcoes:[{l:"A",t:"Diariamente",p:5},{l:"B",t:"Algumas vezes na semana",p:4},{l:"C",t:"Nos fins de semana",p:3},{l:"D",t:"Raramente ou nunca",p:1}] },
+      { pergunta: "Você pratica alguma técnica de relaxamento ou meditação?", opcoes:[{l:"A",t:"Diariamente",p:5},{l:"B",t:"Algumas vezes na semana",p:4},{l:"C",t:"Ocasionalmente",p:3},{l:"D",t:"Raramente ou nunca",p:1}] }
+    ];
+
+    let pacienteAtual = null;
+    let pacientes = [];
+
+    const el = id => document.getElementById(id);
+    const formPaciente = el('form-paciente');
+    const formTeste = el('form-teste');
+    const qContainer = el('questoes-container');
+    const btnFinalizar = el('btn-finalizar-teste');
+
+    function loadFromStorage(){
+      try{ const raw = localStorage.getItem(STORAGE_KEY); pacientes = raw ? JSON.parse(raw) : []; } catch(e){ pacientes = []; console.warn(e); }
+    }
+    function saveToStorage(){ try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(pacientes)); } catch(e){ console.warn(e); } }
+
+    function criarQuestoes(){
+      if(!qContainer) return;
+      qContainer.innerHTML = '';
+      questoes.forEach((q, idx) => {
+        const fs = document.createElement('fieldset');
+        fs.className = 'border rounded-xl p-4 bg-white/60';
+        const legend = document.createElement('legend');
+        legend.className = 'font-semibold mb-2';
+        legend.textContent = `${idx+1}. ${q.pergunta}`;
+        fs.appendChild(legend);
+        q.opcoes.forEach(op => {
+          const id = `q${idx}_o${op.l}`;
+          const label = document.createElement('label');
+          label.className = 'flex items-center gap-3 p-2 cursor-pointer';
+          label.innerHTML = `<input id="${id}" type="radio" name="questao_${idx}" value="${op.p}" /> <span class="text-sm">${op.l} — ${op.t}</span>`;
+          fs.appendChild(label);
+        });
+        qContainer.appendChild(fs);
+      });
+      if(formTeste){
+        formTeste.addEventListener('change', () => {
+          const total = questoes.length;
+          const answered = Array.from(new FormData(formTeste).keys()).filter(k=>k.startsWith('questao_')).length;
+          btnFinalizar.disabled = (answered < total);
+        });
+      }
+    }
+
+    async function safeInitSdks(){
+      if(window.dataSdk && typeof window.dataSdk.init === 'function'){
+        try{
+          await window.dataSdk.init({ onDataChanged: (data)=>{ if(Array.isArray(data)){ pacientes = data; saveToStorage(); renderSelects(); } }});
+        }catch(e){ console.warn('dataSdk init erro', e); }
+      }
+      if(window.elementSdk && typeof window.elementSdk.init === 'function'){
+        try{
+          await window.elementSdk.init({ defaultConfig:{ titulo_sistema:'Sistema de Teste de Hábitos', instrucoes_teste:'Responda as perguntas' }, onConfigChange: cfg => {
+            el('titulo-sistema') && (el('titulo-sistema').textContent = cfg.titulo_sistema || 'Sistema de Teste de Hábitos');
+            el('instrucoes-teste') && (el('instrucoes-teste').textContent = cfg.instrucoes_teste || 'Responda as perguntas sobre seus hábitos diários');
+          }});
+        }catch(e){ console.warn('elementSdk init erro', e); }
+      }
+    }
+
+    function showMessage(targetId, text, type='info'){
+      const t = el(targetId); if(!t) return;
+      t.textContent = text;
+      t.className = (type==='error') ? 'text-sm text-red-600' : 'text-sm text-green-700';
+      setTimeout(()=>{ if(t) t.textContent = ''; }, 3500);
+    }
+
+    function cadastrarPaciente(e){
+      if(e) e.preventDefault();
+      if(!formPaciente) return;
+      const fd = new FormData(formPaciente);
+      const nome = (fd.get('nome')||'').toString().trim();
+      const idade = parseInt(fd.get('idade')||'0',10) || 0;
+      const sexo = (fd.get('sexo')||'').toString();
+      if(!nome || !idade || !sexo){ showMessage('cadastro-mensagem','Preencha todos os campos corretamente.','error'); return; }
+      if(pacientes.length >= MAX_RECORDS){ showMessage('cadastro-mensagem','Limite de registros atingido.','error'); return; }
+      pacienteAtual = { id: Date.now().toString(), nome, idade, sexo };
+      el('teste-habitos') && el('teste-habitos').classList.remove('hidden');
+      formPaciente.reset();
+      showMessage('cadastro-mensagem','Paciente cadastrado. Complete o teste.','success');
+      qContainer && qContainer.scrollIntoView({ behavior:'smooth' });
+    }
+
+    function cancelarTeste(){
+      el('teste-habitos') && el('teste-habitos').classList.add('hidden');
+      pacienteAtual = null;
+      formTeste && formTeste.reset();
+      showMessage('teste-mensagem','Teste cancelado.','info');
+    }
+
+    async function finalizarTeste(e){
+      if(e) e.preventDefault();
+      if(!pacienteAtual){ showMessage('teste-mensagem','Paciente não cadastrado.','error'); return; }
+      if(!formTeste) return;
+      const fd = new FormData(formTeste);
+      const respostas = []; let pontos = 0;
+      for(let i=0;i<questoes.length;i++){
+        const v = fd.get(`questao_${i}`);
+        if(!v){ showMessage('teste-mensagem','Responda todas as perguntas antes de finalizar.','error'); return; }
+        const p = parseInt(v,10)||0; respostas.push({ pergunta: questoes[i].pergunta, pontos: p }); pontos += p;
+      }
+      const registro = { ...pacienteAtual, respostas: JSON.stringify(respostas), pontuacao: pontos, data_teste: new Date().toISOString() };
+      btnFinalizar.disabled = true; btnFinalizar.textContent = 'Salvando...';
+      try {
+        if(window.dataSdk && typeof window.dataSdk.create === 'function'){
+          const r = await window.dataSdk.create(registro);
+          if(!(r && r.isOk)){ pacientes.push({ ...registro, __backendId: registro.id }); saveToStorage(); showMessage('teste-mensagem','Salvo localmente (server off).','success'); }
+          else showMessage('teste-mensagem','Salvo no servidor.','success');
+        } else {
+          pacientes.push({ ...registro, __backendId: registro.id }); saveToStorage(); showMessage('teste-mensagem','Salvo localmente.','success');
+        }
+      } catch(err){
+        console.warn(err); pacientes.push({ ...registro, __backendId: registro.id }); saveToStorage(); showMessage('teste-mensagem','Ocorreu erro, salvo localmente.','error');
+      } finally {
+        btnFinalizar.disabled = false; btnFinalizar.textContent = 'Finalizar Teste';
+      }
+      formTeste.reset(); el('teste-habitos') && el('teste-habitos').classList.add('hidden'); pacienteAtual = null; renderSelects();
+    }
+
+    function renderSelects(){
+      ['select-paciente','select-paciente-diagnostico'].forEach(id => {
+        const s = el(id); if(!s) return; s.innerHTML = '<option value="">Selecione um paciente...</option>';
+        pacientes.forEach(p => { const o = document.createElement('option'); o.value = p.__backendId || p.id; o.textContent = `${p.nome} — ${p.idade} anos`; s.appendChild(o); });
+      });
+    }
+
+    function mostrarResultadoPaciente(){
+      const s = el('select-paciente'); if(!s) return;
+      const id = s.value; const container = el('resultado-paciente');
+      if(!id){ container && container.classList.add('hidden'); return; }
+      const p = pacientes.find(x => (x.__backendId || x.id) === id); if(!p) return;
+      el('resultado-nome').textContent = p.nome || ''; el('resultado-idade').textContent = `${p.idade||''} anos`; el('resultado-sexo').textContent = p.sexo||'';
+      el('resultado-pontuacao').textContent = `${p.pontuacao||0}/50`; const pct = Math.round(((p.pontuacao||0)/50)*100); el('barra-progresso').style.width = pct + '%';
+      el('resultado-classificacao').textContent = classificacaoTexto(p.pontuacao||0); el('resultado-data').textContent = p.data_teste ? new Date(p.data_teste).toLocaleDateString('pt-BR') : '';
+      container.classList.remove('hidden');
+    }
+
+    function mostrarDiagnosticoPaciente(){
+      const s = el('select-paciente-diagnostico'); if(!s) return;
+      const id = s.value; const container = el('diagnostico-paciente');
+      if(!id){ container && container.classList.add('hidden'); return; }
+      const p = pacientes.find(x => (x.__backendId || x.id) === id); if(!p) return;
+      let respostas = []; try{ respostas = p.respostas ? JSON.parse(p.respostas) : []; }catch(e){ respostas = []; }
+      const analise = analisarHabitosDetalhado(respostas, p.pontuacao||0, p.idade||0);
+      el('diagnostico-nome').textContent = p.nome || ''; el('diagnostico-pontuacao').textContent = `${p.pontuacao||0}/50`; el('diagnostico-status').textContent = statusTexto(p.pontuacao||0);
+      el('interpretacao-cientifica').textContent = analise.interpretacaoCientifica || '';
+      const fillList = (idEl, items) => { const t = el(idEl); if(!t) return; t.innerHTML = ''; items.forEach(it=>{ const d = document.createElement('div'); d.className='p-3 bg-white/60 rounded-md border'; d.textContent = it; t.appendChild(d); }); };
+      fillList('pontos-fortes', analise.pontosFortes); fillList('areas-melhoria', analise.areasMelhoria);
+      const recom = el('recomendacoes'); recom.innerHTML = ''; analise.recomendacoes.forEach(r=>{ const d=document.createElement('div'); d.className='p-3 bg-white/60 rounded-md border'; d.innerHTML = `<strong>${r.titulo}</strong><p class="text-sm mt-1">${r.descricao}</p>`; recom.appendChild(d); });
+      const plano = el('plano-acao'); plano.innerHTML = ''; analise.planoAcao.forEach(a=>{ const d=document.createElement('div'); d.className='p-3 bg-white/60 rounded-md border'; d.innerHTML = `<strong>${a.semana}</strong><p class="text-sm mt-1">${a.acao}</p>`; plano.appendChild(d); });
+      const fr = el('fatores-risco'); fr.innerHTML = ''; analise.fatoresRisco.forEach(f=>{ const d=document.createElement('div'); d.className='text-sm'; d.textContent = `• ${f}`; fr.appendChild(d); });
+      container.classList.remove('hidden');
+    }
+
+    function classificacaoTexto(p){ if(p>=40) return 'Excelentes hábitos de vida! Continue assim.'; if(p>=30) return 'Bons hábitos, mas há espaço para melhorias.'; if(p>=20) return 'Hábitos regulares. Considere fazer algumas mudanças.'; return 'Hábitos que precisam de atenção. Recomenda-se buscar orientação.'; }
+    function statusTexto(p){ if(p>=40) return 'Excelente'; if(p>=30) return 'Bom'; if(p>=20) return 'Regular'; return 'Precisa Atenção'; }
+
+    function analisarHabitosDetalhado(respostas=[], pontuacao=0, idade=0){
+      const analise = { pontosFortes: [], areasMelhoria: [], recomendacoes: [], planoAcao: [], fatoresRisco: [], interpretacaoCientifica: '' };
+      const porcentagem = Math.round((pontuacao/50)*100);
+      if(porcentagem>=80) analise.interpretacaoCientifica = `Excelente perfil (${porcentagem}%).`;
+      else if(porcentagem>=60) analise.interpretacaoCientifica = `Bom perfil (${porcentagem}%).`;
+      else if(porcentagem>=40) analise.interpretacaoCientifica = `Perfil moderado (${porcentagem}%).`;
+      else analise.interpretacaoCientifica = `Perfil de risco elevado (${porcentagem}%).`;
+      (respostas||[]).forEach((r, idx)=>{ const pts = (r && Number(r.pontos))||0; if(pts>=4) analise.pontosFortes.push(`${idx+1}. ${questoes[idx]?.pergunta||''} — Pontuação alta (${pts}).`); else if(pts<=2) analise.areasMelhoria.push(`${idx+1}. ${questoes[idx]?.pergunta||''} — Pontuação baixa (${pts}).`); });
+      if(analise.areasMelhoria.length) analise.recomendacoes.push({ titulo:'Plano Inicial', descricao:'Inicie mudanças graduais: caminhar 3x/semana, ajustar sono e hidratação.' });
+      analise.planoAcao = [{ semana:'Semana 1-2', acao:'Estabelecer rotina de sono e 15 min de caminhada diária.' }, { semana:'Semana 3-4', acao:'Aumentar atividade para 30 min e incluir 2 porções de vegetais extra.' }];
+      if(idade>50 && analise.areasMelhoria.length>2) analise.fatoresRisco.push('Revisão médica preventiva recomendada para +50.');
+      return analise;
+    }
+
+    function bindUI(){
+      el('tab-cadastro')?.addEventListener('click', ()=>toggleContent('cadastro'));
+      el('tab-resultados')?.addEventListener('click', ()=>toggleContent('resultados'));
+      el('tab-diagnosticos')?.addEventListener('click', ()=>toggleContent('diagnosticos'));
+      el('tab-cadastro-mobile')?.addEventListener('click', ()=>{ el('mobile-menu')?.classList.add('hidden'); toggleContent('cadastro'); window.scrollTo({top:0,behavior:'smooth'}); });
+      el('tab-resultados-mobile')?.addEventListener('click', ()=>{ el('mobile-menu')?.classList.add('hidden'); toggleContent('resultados'); window.scrollTo({top:0,behavior:'smooth'}); });
+      el('tab-diagnosticos-mobile')?.addEventListener('click', ()=>{ el('mobile-menu')?.classList.add('hidden'); toggleContent('diagnosticos'); window.scrollTo({top:0,behavior:'smooth'}); });
+
+      el('btn-menu')?.addEventListener('click', ()=> el('mobile-menu')?.classList.toggle('hidden'));
+      window.addEventListener('resize', ()=>{ if(window.matchMedia('(min-width:640px)').matches){ el('mobile-menu')?.classList.add('hidden'); el('main-nav')?.classList.remove('hidden'); } else { el('main-nav')?.classList.add('hidden'); } });
+
+      formPaciente?.addEventListener('submit', cadastrarPaciente);
+      el('btn-limpar')?.addEventListener('click', ()=> formPaciente.reset());
+      el('btn-cancelar-teste')?.addEventListener('click', cancelarTeste);
+      formTeste?.addEventListener('submit', finalizarTeste);
+      el('select-paciente')?.addEventListener('change', mostrarResultadoPaciente);
+      el('select-paciente-diagnostico')?.addEventListener('change', mostrarDiagnosticoPaciente);
+    }
+
+    function toggleContent(name){
+      document.querySelectorAll('[id^="content-"]').forEach(c=>c.classList.add('hidden'));
+      const t = el(`content-${name}`); if(t) t.classList.remove('hidden');
+      document.querySelectorAll('[id^="tab-"]').forEach(tb=>tb.classList.remove('border-blue-500','text-blue-600'));
+      el(`tab-${name}`)?.classList.add('border-blue-500','text-blue-600');
+    }
+
+    async function init(){
+      loadFromStorage();
+      criarQuestoes();
+      bindUI();
+      renderSelects();
+      await safeInitSdks();
+      toggleContent('cadastro');
+    }
+
+    document.addEventListener('DOMContentLoaded', init);
+    window.habitosApp = { pacientes, saveToStorage, loadFromStorage };
+  })();
+  </script>
+</body>
+</html>
